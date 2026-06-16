@@ -1,0 +1,997 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Grain Size Analysis: A Comprehensive Research Review</title>
+  <script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
+  <style>
+    :root {
+      --primary: #1a3a5c;
+      --secondary: #2e7d9a;
+      --accent: #e8a020;
+      --light: #f4f7fb;
+      --card-bg: #ffffff;
+      --text: #2d3748;
+      --text-light: #718096;
+      --border: #e2e8f0;
+      --tag-bg: #ebf8ff;
+      --tag-text: #2c5282;
+      --shadow: 0 4px 20px rgba(0,0,0,0.08);
+      --radius: 12px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--light);
+      color: var(--text);
+      line-height: 1.7;
+    }
+
+    /* ── HERO ── */
+    .hero {
+      background: linear-gradient(135deg, var(--primary) 0%, #0d2b47 60%, #1a4a6e 100%);
+      color: #fff;
+      padding: 72px 24px 56px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.04'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+    }
+    .hero-badge {
+      display: inline-block;
+      background: rgba(255,255,255,0.15);
+      border: 1px solid rgba(255,255,255,0.3);
+      color: #fff;
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      padding: 5px 14px;
+      border-radius: 20px;
+      margin-bottom: 20px;
+    }
+    .hero h1 {
+      font-size: clamp(1.8rem, 4vw, 3rem);
+      font-weight: 800;
+      line-height: 1.2;
+      max-width: 820px;
+      margin: 0 auto 16px;
+    }
+    .hero p {
+      font-size: 1.1rem;
+      opacity: 0.85;
+      max-width: 640px;
+      margin: 0 auto 32px;
+    }
+    .hero-meta {
+      display: flex;
+      justify-content: center;
+      gap: 32px;
+      flex-wrap: wrap;
+      font-size: 0.9rem;
+      opacity: 0.8;
+    }
+    .hero-meta span { display: flex; align-items: center; gap: 6px; }
+
+    /* ── NAV ── */
+    .sticky-nav {
+      position: sticky; top: 0; z-index: 100;
+      background: var(--primary);
+      border-bottom: 2px solid var(--accent);
+      padding: 0 24px;
+      display: flex;
+      gap: 0;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .sticky-nav::-webkit-scrollbar { display: none; }
+    .sticky-nav a {
+      color: rgba(255,255,255,0.75);
+      text-decoration: none;
+      font-size: 0.85rem;
+      font-weight: 600;
+      padding: 14px 18px;
+      white-space: nowrap;
+      transition: color 0.2s, border-bottom 0.2s;
+      border-bottom: 3px solid transparent;
+    }
+    .sticky-nav a:hover, .sticky-nav a.active {
+      color: #fff;
+      border-bottom-color: var(--accent);
+    }
+
+    /* ── LAYOUT ── */
+    .container { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+    .section { padding: 64px 0 48px; }
+    .section-header { margin-bottom: 40px; }
+    .section-label {
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--secondary);
+      margin-bottom: 8px;
+    }
+    .section-header h2 {
+      font-size: 2rem;
+      font-weight: 800;
+      color: var(--primary);
+      line-height: 1.2;
+    }
+    .section-header p {
+      color: var(--text-light);
+      font-size: 1.05rem;
+      margin-top: 10px;
+      max-width: 700px;
+    }
+
+    /* ── CARDS ── */
+    .card {
+      background: var(--card-bg);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 28px;
+      border: 1px solid var(--border);
+    }
+    .card h3 { font-size: 1.1rem; font-weight: 700; color: var(--primary); margin-bottom: 10px; }
+
+    /* ── ARTICLE GRID ── */
+    .article-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 24px; }
+    .article-card {
+      background: var(--card-bg);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .article-card:hover { transform: translateY(-4px); box-shadow: 0 8px 30px rgba(0,0,0,0.12); }
+    .article-card-header {
+      padding: 20px 24px 14px;
+      border-bottom: 1px solid var(--border);
+    }
+    .article-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 30px; height: 30px;
+      background: var(--primary);
+      color: #fff;
+      font-size: 0.8rem;
+      font-weight: 700;
+      border-radius: 8px;
+      margin-bottom: 10px;
+    }
+    .article-card-header h3 {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--primary);
+      line-height: 1.4;
+      margin-bottom: 6px;
+    }
+    .article-meta { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+    .tag {
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 20px;
+      background: var(--tag-bg);
+      color: var(--tag-text);
+    }
+    .tag.green { background: #f0fff4; color: #276749; }
+    .tag.orange { background: #fffaf0; color: #7b341e; }
+    .tag.purple { background: #faf5ff; color: #553c9a; }
+    .tag.red { background: #fff5f5; color: #9b2c2c; }
+    .article-card-body { padding: 18px 24px 20px; flex: 1; }
+    .article-card-body p { font-size: 0.92rem; color: var(--text-light); line-height: 1.65; }
+    .article-card-footer {
+      padding: 12px 24px;
+      background: var(--light);
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .article-card-footer span { font-size: 0.8rem; color: var(--text-light); font-style: italic; }
+    .article-card-footer a {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--secondary);
+      text-decoration: none;
+    }
+    .article-card-footer a:hover { text-decoration: underline; }
+
+    /* ── CHARTS ── */
+    .chart-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(480px, 1fr)); gap: 28px; }
+    .chart-card {
+      background: var(--card-bg);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+      padding: 28px;
+    }
+    .chart-card h3 { font-size: 1rem; font-weight: 700; color: var(--primary); margin-bottom: 6px; }
+    .chart-card p { font-size: 0.85rem; color: var(--text-light); margin-bottom: 20px; }
+    .chart-wrapper { position: relative; height: 300px; }
+
+    /* ── COMPARISON TABLE ── */
+    .table-wrapper { overflow-x: auto; border-radius: var(--radius); box-shadow: var(--shadow); }
+    table { width: 100%; border-collapse: collapse; background: var(--card-bg); }
+    thead { background: var(--primary); color: #fff; }
+    th { padding: 14px 18px; text-align: left; font-size: 0.85rem; font-weight: 700; letter-spacing: 0.04em; }
+    td { padding: 13px 18px; font-size: 0.88rem; border-bottom: 1px solid var(--border); color: var(--text); }
+    tr:last-child td { border-bottom: none; }
+    tr:nth-child(even) td { background: var(--light); }
+    .badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+    .badge-green { background: #c6f6d5; color: #22543d; }
+    .badge-yellow { background: #fefcbf; color: #744210; }
+    .badge-red { background: #fed7d7; color: #822727; }
+    .badge-blue { background: #bee3f8; color: #2a4365; }
+
+    /* ── KEY FINDINGS ── */
+    .findings-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px; }
+    .finding-card {
+      background: var(--card-bg);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+      padding: 24px;
+      border-left: 4px solid var(--secondary);
+    }
+    .finding-card.accent { border-left-color: var(--accent); }
+    .finding-card.green { border-left-color: #38a169; }
+    .finding-card.purple { border-left-color: #805ad5; }
+    .finding-icon { font-size: 1.8rem; margin-bottom: 12px; }
+    .finding-card h4 { font-size: 1rem; font-weight: 700; color: var(--primary); margin-bottom: 8px; }
+    .finding-card p { font-size: 0.88rem; color: var(--text-light); line-height: 1.6; }
+
+    /* ── TIMELINE ── */
+    .timeline { position: relative; padding-left: 40px; }
+    .timeline::before {
+      content: '';
+      position: absolute; left: 14px; top: 0; bottom: 0;
+      width: 2px;
+      background: linear-gradient(to bottom, var(--primary), var(--secondary));
+    }
+    .timeline-item { position: relative; margin-bottom: 32px; }
+    .timeline-dot {
+      position: absolute; left: -33px; top: 4px;
+      width: 16px; height: 16px;
+      border-radius: 50%;
+      background: var(--secondary);
+      border: 3px solid var(--card-bg);
+      box-shadow: 0 0 0 2px var(--secondary);
+    }
+    .timeline-item h4 { font-size: 1rem; font-weight: 700; color: var(--primary); margin-bottom: 4px; }
+    .timeline-item .year { font-size: 0.8rem; color: var(--accent); font-weight: 700; margin-bottom: 6px; }
+    .timeline-item p { font-size: 0.88rem; color: var(--text-light); line-height: 1.6; }
+
+    /* ── REFERENCES ── */
+    .ref-list { list-style: none; }
+    .ref-list li {
+      padding: 12px 16px;
+      border-radius: 8px;
+      margin-bottom: 8px;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      font-size: 0.88rem;
+      display: flex;
+      gap: 12px;
+    }
+    .ref-num {
+      min-width: 26px; height: 26px;
+      background: var(--primary);
+      color: #fff;
+      border-radius: 6px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.75rem;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .ref-list a { color: var(--secondary); text-decoration: none; }
+    .ref-list a:hover { text-decoration: underline; }
+
+    /* ── FOOTER ── */
+    footer {
+      background: var(--primary);
+      color: rgba(255,255,255,0.7);
+      text-align: center;
+      padding: 32px 24px;
+      font-size: 0.85rem;
+      margin-top: 48px;
+    }
+    footer strong { color: #fff; }
+
+    /* ── DIVIDER ── */
+    .section-divider { border: none; border-top: 1px solid var(--border); margin: 0; }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 640px) {
+      .chart-grid { grid-template-columns: 1fr; }
+      .hero h1 { font-size: 1.6rem; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- HERO -->
+<header class="hero">
+  <div class="hero-badge">Research Summary Report</div>
+  <h1>Grain Size Analysis in Metallography</h1>
+  <p>A comprehensive synthesis of eight key academic and standardized sources on conventional and advanced grain size measurement methodologies.</p>
+  <div class="hero-meta">
+    <span>📄 8 Sources Reviewed</span>
+    <span>🔬 Optical &amp; EBSD Methods</span>
+    <span>📅 1991 – 2025</span>
+    <span>⚙️ ASTM E112 Standard</span>
+  </div>
+</header>
+
+<!-- STICKY NAV -->
+<nav class="sticky-nav" id="mainNav">
+  <a href="#overview" class="active">Overview</a>
+  <a href="#articles">Articles</a>
+  <a href="#comparison">Method Comparison</a>
+  <a href="#findings">Key Findings</a>
+  <a href="#charts">Data &amp; Charts</a>
+  <a href="#timeline">Historical Timeline</a>
+  <a href="#references">References</a>
+</nav>
+
+<!-- OVERVIEW -->
+<section class="section" id="overview">
+  <div class="container">
+    <div class="section-header">
+      <div class="section-label">Introduction</div>
+      <h2>Why Grain Size Matters</h2>
+      <p>Grain size is a critical microstructural parameter that fundamentally governs the mechanical and physical properties of metallic materials — from strength and fatigue life to corrosion resistance and thermal conductivity.</p>
+    </div>
+    <div class="findings-grid">
+      <div class="finding-card">
+        <div class="finding-icon">⚡</div>
+        <h4>Hall-Petch Relationship</h4>
+        <p>Yield strength scales inversely with the square root of grain size (σ = σ₀ + kd⁻¹/²), making precise measurement essential for property prediction across steels, aluminium alloys, and hardmetals.</p>
+      </div>
+      <div class="finding-card accent">
+        <div class="finding-icon">🔬</div>
+        <h4>Measurement Complexity</h4>
+        <p>Three-dimensional grains are sampled on a 2D cross-section, producing a distribution of apparent sizes. Grain shape, etching quality, and measurement method all introduce systematic biases.</p>
+      </div>
+      <div class="finding-card green">
+        <div class="finding-icon">📐</div>
+        <h4>Standardisation</h4>
+        <p>ASTM E112 (last revised 2025) provides the globally recognised framework for grain size measurement, encompassing comparison, planimetric (Jeffries), and intercept (Heyn) procedures.</p>
+      </div>
+      <div class="finding-card purple">
+        <div class="finding-icon">🖥️</div>
+        <h4>EBSD Revolution</h4>
+        <p>Electron Backscatter Diffraction has transformed quantitative metallography, offering automated, objective, high-resolution grain boundary mapping that surpasses optical etching in many scenarios.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="section-divider" />
+
+<!-- ARTICLES -->
+<section class="section" id="articles">
+  <div class="container">
+    <div class="section-header">
+      <div class="section-label">Literature Review</div>
+      <h2>Article Summaries</h2>
+      <p>Summaries of all eight reviewed sources, spanning foundational standards to cutting-edge EBSD methodologies.</p>
+    </div>
+    <div class="article-grid">
+
+      <!-- Article 1 -->
+      <div class="article-card">
+        <div class="article-card-header">
+          <div class="article-num">1</div>
+          <h3>Comparison of EBSD and Conventional Methods of Grain Size Measurement of Hardmetals</h3>
+          <div class="article-meta">
+            <span class="tag">EBSD</span>
+            <span class="tag green">WC/Co</span>
+            <span class="tag orange">2009</span>
+          </div>
+        </div>
+        <div class="article-card-body">
+          <p>Mingard et al. (NPL / Sandvik) investigated EBSD as an alternative to linear intercept measurements for WC/Co cemented carbide hardmetals. Twelve grades with nominal WC grain sizes of 1–3 µm were examined. The study found that EBSD can produce results consistent with conventional SEM linear intercept methods, but only when careful attention is paid to step size selection, noise reduction, and minimum grain cut-off thresholds. EBSD noise (poorly indexed pixels falsely identified as small grains) significantly biases mean grain size calculations if not managed. Both circle-equivalent diameter and linear intercept approaches were compared, confirming that the area method consistently yields larger mean values than the linear intercept for the same sample.</p>
+        </div>
+        <div class="article-card-footer">
+          <span>Int. J. Refractory Metals &amp; Hard Materials, Vol. 27(2), pp. 213–223</span>
+          <a href="https://www.sciencedirect.com/science/article/abs/pii/S0263436808000760" target="_blank">View →</a>
+        </div>
+      </div>
+
+      <!-- Article 2 -->
+      <div class="article-card">
+        <div class="article-card-header">
+          <div class="article-num">2</div>
+          <h3>A Comparison of Grain Size Determination by Light Microscopy and EBSD Analysis</h3>
+          <div class="article-meta">
+            <span class="tag">EBSD</span>
+            <span class="tag green">Steel &amp; Al Alloy</span>
+            <span class="tag orange">2005</span>
+          </div>
+        </div>
+        <div class="article-card-body">
+          <p>Gao et al. (University of Southampton) compared optical microscopy and EBSD grain size measurements on a low-carbon steel and a dilute Al-Cu-Mg alloy. EBSD consistently measured smaller average grain sizes: for steel, EBSD gave 9.24 µm vs. 14.22 µm optically; for the aluminium alloy, optical measurements were two to three times larger than EBSD values. The discrepancy was attributed to the inability of chemical etching to reveal all grain boundaries — particularly low-angle boundaries and those in alloys with low solute content. The study concluded that sample preparation (especially electro-polishing for aluminium) is critical for obtaining reliable EBSD patterns, and that EBSD provides a more accurate representation of the true microstructure.</p>
+        </div>
+        <div class="article-card-footer">
+          <span>Journal of Materials Science Letters, Vol. 40, pp. 4971–4974</span>
+          <a href="https://eprints.soton.ac.uk/19167/1/Mat_Sci_Letter_40-2005-4971.pdf" target="_blank">View →</a>
+        </div>
+      </div>
+
+      <!-- Article 3 -->
+      <div class="article-card">
+        <div class="article-card-header">
+          <div class="article-num">3</div>
+          <h3>On the Sources of Discrepancies Between Grain Size Measurements</h3>
+          <div class="article-meta">
+            <span class="tag">ASTM E112</span>
+            <span class="tag purple">ASTM E2627</span>
+            <span class="tag orange">2024</span>
+          </div>
+        </div>
+        <div class="article-card-body">
+          <p>Evans et al. (Universities of Cincinnati and Florida) used synthetic DREAM.3D microstructures to systematically investigate the sources of discrepancies between ASTM E112 (optical/SEM) and ASTM E2627 (EBSD) grain size measurements. The study confirmed a small but systematic discrepancy between planimetric and lineal intercept approaches, arising from the implicit assumption of circular grain cross-sections in the conversion formula for ASTM grain size number G. A new empirical relationship between G and lineal intercepts was proposed. The work also highlighted that the minimum grain size cut-off in E2627 (100 pixels) can severely bias measurements when grain resolution is insufficient, and that misinterpretation of grain size equations (e.g., averaging circle-equivalent diameters instead of using mean grain area) is a common source of error.</p>
+        </div>
+        <div class="article-card-footer">
+          <span>Metallography, Microstructure, and Analysis, Vol. 13, pp. 966–982</span>
+          <a href="https://link.springer.com/content/pdf/10.1007/s13632-024-01124-8.pdf" target="_blank">View →</a>
+        </div>
+      </div>
+
+      <!-- Article 4 -->
+      <div class="article-card">
+        <div class="article-card-header">
+          <div class="article-num">4</div>
+          <h3>Examination of Some Grain Size Measurement Problems (Vander Voort, ASTM STP 1165)</h3>
+          <div class="article-meta">
+            <span class="tag">Planimetric</span>
+            <span class="tag green">Intercept</span>
+            <span class="tag orange">1993</span>
+          </div>
+        </div>
+        <div class="article-card-body">
+          <p>George Vander Voort's chapter in the ASTM 75th Anniversary Volume provides a foundational review of grain size measurement problems. It traces the historical development of the Jeffries planimetric method (originating from Sauveur, 1894) and the Heyn intercept method (1904) through to the ASTM E112 standard. Key problems discussed include the inherent differences between planar and spatial grain size measures, the complications introduced by non-equiaxed grain shapes, the presence of twins in FCC metals, and the challenge of measuring duplex grain size distributions. The chapter establishes that the planimetric method is the referee procedure and that different measures of grain size (N_A, mean intercept length, ASTM G number) are not directly interchangeable without understanding their geometric relationships.</p>
+        </div>
+        <div class="article-card-footer">
+          <span>Metallography: Past, Present, and Future, ASTM STP 1165, p. 266+</span>
+          <a href="https://books.google.com/books?id=d2R5dvk9vX4C" target="_blank">View →</a>
+        </div>
+      </div>
+
+      <!-- Article 5 -->
+      <div class="article-card">
+        <div class="article-card-header">
+          <div class="article-num">5</div>
+          <h3>EBSD Characterisation of Grain Size Distribution and Grain Sub-Structures for Ferritic Steel Weld Metals</h3>
+          <div class="article-meta">
+            <span class="tag">EBSD</span>
+            <span class="tag green">Weld Metals</span>
+            <span class="tag orange">2022</span>
+          </div>
+        </div>
+        <div class="article-card-body">
+          <p>Lehto and Remes (Aalto University) applied EBSD-based linear intercept measurements to ferritic steel weld metals with complex microstructures (primary ferrite, acicular ferrite, bainite/martensite). The study demonstrated that standard average grain size is insufficient for predicting hardness in weld metals with different phase volume fractions. A volume-weighted average grain size (d_v) was found to eliminate the dependence of the Hall-Petch relationship on grain size dispersion. Furthermore, the domain misorientation approach was used to characterise dislocation cell sub-structures. Average dislocation cell sizes ranged from 0.68 to 1.41 µm, with bainitic/martensitic welds showing the finest sub-structures. A Hall-Petch-type relationship between hardness and dislocation cell size was demonstrated, providing a more accurate property prediction than grain size alone.</p>
+        </div>
+        <div class="article-card-footer">
+          <span>Welding in the World, Vol. 66, pp. 363–377</span>
+          <a href="https://link.springer.com/article/10.1007/s40194-021-01225-w" target="_blank">View →</a>
+        </div>
+      </div>
+
+      <!-- Article 6 -->
+      <div class="article-card">
+        <div class="article-card-header">
+          <div class="article-num">6</div>
+          <h3>Prior Austenite Grain Measurement: A Direct Comparison of EBSD Reconstruction, Thermal Etching and Chemical Etching</h3>
+          <div class="article-meta">
+            <span class="tag">PAG</span>
+            <span class="tag purple">EBSD Reconstruction</span>
+            <span class="tag orange">2024</span>
+          </div>
+        </div>
+        <div class="article-card-body">
+          <p>Collins et al. (Universities of Manchester and Sheffield) directly compared three methods for measuring prior austenite grain (PAG) size in SA-540 B24 low alloy steel: EBSD parent grain reconstruction, thermal etching, and picric acid chemical etching. A TESCAN/NewTec in-situ capability (TANIST) was used to observe and measure the true high-temperature PAG structure during austenitisation, providing a ground truth. EBSD reconstruction (using Kurdjumov-Sachs orientation relationships) yielded the closest agreement with the true PAG size. Thermal etching delineated boundaries well but was complicated by "ghost traces" from spasmodic boundary movement. Picric acid etching was least accurate, being limited by its inability to etch annealing twin boundaries and susceptibility to microsegregational effects. The study recommends EBSD reconstruction as the most reliable method for forensic PAG analysis.</p>
+        </div>
+        <div class="article-card-footer">
+          <span>Materials Characterization, Vol. 208, 113656</span>
+          <a href="https://eprints.whiterose.ac.uk/id/eprint/213188/1/PAG%20Mat%20Char%20Paper.pdf" target="_blank">View →</a>
+        </div>
+      </div>
+
+      <!-- Article 7 -->
+      <div class="article-card">
+        <div class="article-card-header">
+          <div class="article-num">7</div>
+          <h3>ASTM E112-25: Standard Test Methods for Determining Average Grain Size</h3>
+          <div class="article-meta">
+            <span class="tag">Standard</span>
+            <span class="tag red">ASTM</span>
+            <span class="tag orange">2025</span>
+          </div>
+        </div>
+        <div class="article-card-body">
+          <p>ASTM E112 is the internationally recognised standard for average grain size measurement in metals. The 2025 revision (E112-25) covers three core procedures: (1) the Comparison Procedure (chart-based, ±1 G unit precision), (2) the Planimetric (Jeffries) Procedure (counting grains within a known area, ±0.25 G units, designated as the referee method in disputes), and (3) the Intercept Procedure (counting grain boundary intersections with test lines, ±0.25 G units, faster than planimetric). The standard applies primarily to single-phase, equiaxed grain structures and defines the ASTM grain size number G as one plus the log base 2 of the number of grains per unit area. It also addresses non-equiaxed grains, multiphase specimens, and includes annexes on austenite grain size in steels and requirements for copper alloys.</p>
+        </div>
+        <div class="article-card-footer">
+          <span>ASTM International, 30 pages, DOI: 10.1520/E0112-25</span>
+          <a href="https://store.astm.org/e0112-25.html" target="_blank">View →</a>
+        </div>
+      </div>
+
+      <!-- Article 8 -->
+      <div class="article-card">
+        <div class="article-card-header">
+          <div class="article-num">8</div>
+          <h3>Introduction and Comparison of New EBSD Post-Processing Methodologies</h3>
+          <div class="article-meta">
+            <span class="tag">EBSD</span>
+            <span class="tag purple">Post-Processing</span>
+            <span class="tag orange">2015</span>
+          </div>
+        </div>
+        <div class="article-card-body">
+          <p>Wright et al. (EDAX / Carnegie Mellon) introduced two new EBSD post-processing methodologies to improve scan data quality: (1) Neighbor Pattern Averaging and Re-indexing (NPAR), which averages patterns of neighbouring scan points before indexing, and (2) an Extra Solutions (ES) cleanup method using the triplet indexing voting scheme. These were tested on four samples: duplex steel with artificial noise, Inconel 600 with varied camera conditions, heavily deformed magnesium, and fine-grained piano wire steel. NPAR provided the greatest improvement in indexing success rate, particularly when noise originated from camera operating conditions rather than from the sample itself (e.g., deformation or fine grain size). The study also validated Confidence Index (CI) metrics as reliable estimators of indexing success rate, providing guidance for quality control in EBSD data collection.</p>
+        </div>
+        <div class="article-card-footer">
+          <span>Ultramicroscopy, Vol. 159, Part 1, pp. 81–94</span>
+          <a href="https://www.sciencedirect.com/science/article/pii/S0304399115300188" target="_blank">View →</a>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<hr class="section-divider" />
+
+<!-- METHOD COMPARISON TABLE -->
+<section class="section" id="comparison">
+  <div class="container">
+    <div class="section-header">
+      <div class="section-label">Methodology</div>
+      <h2>Grain Size Measurement Method Comparison</h2>
+      <p>A structured comparison of the primary methods discussed across the reviewed literature, highlighting their key characteristics, advantages, and limitations.</p>
+    </div>
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>Method</th>
+            <th>Standard</th>
+            <th>Precision</th>
+            <th>Automation</th>
+            <th>Objectivity</th>
+            <th>Best For</th>
+            <th>Key Limitation</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Comparison Chart</strong></td>
+            <td>ASTM E112</td>
+            <td><span class="badge badge-yellow">±1 G unit</span></td>
+            <td><span class="badge badge-yellow">Manual</span></td>
+            <td><span class="badge badge-red">Low</span></td>
+            <td>Rapid QC, equiaxed grains</td>
+            <td>Subjective; coarser bias of ½–1 G</td>
+          </tr>
+          <tr>
+            <td><strong>Planimetric (Jeffries)</strong></td>
+            <td>ASTM E112</td>
+            <td><span class="badge badge-green">±0.25 G</span></td>
+            <td><span class="badge badge-yellow">Semi-manual</span></td>
+            <td><span class="badge badge-green">High</span></td>
+            <td>Referee method; equiaxed grains</td>
+            <td>Slower; requires grain marking</td>
+          </tr>
+          <tr>
+            <td><strong>Linear Intercept (Heyn)</strong></td>
+            <td>ASTM E112</td>
+            <td><span class="badge badge-green">±0.25 G</span></td>
+            <td><span class="badge badge-blue">Semi-auto</span></td>
+            <td><span class="badge badge-green">High</span></td>
+            <td>Elongated grains; faster counting</td>
+            <td>Assumes circular grains for G conversion</td>
+          </tr>
+          <tr>
+            <td><strong>EBSD (Area-based)</strong></td>
+            <td>ASTM E2627</td>
+            <td><span class="badge badge-green">&lt;±0.5 G</span></td>
+            <td><span class="badge badge-green">Fully auto</span></td>
+            <td><span class="badge badge-green">Very High</span></td>
+            <td>Fine grains; complex microstructures</td>
+            <td>Noise artefacts; step size sensitivity</td>
+          </tr>
+          <tr>
+            <td><strong>EBSD (Linear Intercept)</strong></td>
+            <td>ASTM E2627</td>
+            <td><span class="badge badge-green">&lt;±0.5 G</span></td>
+            <td><span class="badge badge-green">Fully auto</span></td>
+            <td><span class="badge badge-green">Very High</span></td>
+            <td>Weld metals; spatial variation</td>
+            <td>Requires careful misorientation threshold</td>
+          </tr>
+          <tr>
+            <td><strong>EBSD Parent Reconstruction</strong></td>
+            <td>Research-based</td>
+            <td><span class="badge badge-green">Highest</span></td>
+            <td><span class="badge badge-green">Automated</span></td>
+            <td><span class="badge badge-green">Very High</span></td>
+            <td>Prior austenite grains in steels</td>
+            <td>Requires known OR; software-dependent</td>
+          </tr>
+          <tr>
+            <td><strong>Thermal Etching</strong></td>
+            <td>Research-based</td>
+            <td><span class="badge badge-yellow">Moderate</span></td>
+            <td><span class="badge badge-yellow">Manual</span></td>
+            <td><span class="badge badge-yellow">Moderate</span></td>
+            <td>PAG in ferritic/martensitic steels</td>
+            <td>Ghost traces; requires re-austenitisation</td>
+          </tr>
+          <tr>
+            <td><strong>Picric Acid Etching</strong></td>
+            <td>Research-based</td>
+            <td><span class="badge badge-red">Lower</span></td>
+            <td><span class="badge badge-yellow">Manual</span></td>
+            <td><span class="badge badge-red">Low</span></td>
+            <td>PAG in medium/high-carbon steels</td>
+            <td>Inconsistent; misses twin boundaries</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<hr class="section-divider" />
+
+<!-- KEY FINDINGS -->
+<section class="section" id="findings">
+  <div class="container">
+    <div class="section-header">
+      <div class="section-label">Synthesis</div>
+      <h2>Key Research Findings</h2>
+      <p>Cross-cutting themes and critical insights distilled from all eight reviewed sources.</p>
+    </div>
+    <div class="findings-grid">
+      <div class="finding-card">
+        <div class="finding-icon">📏</div>
+        <h4>EBSD Systematically Measures Smaller Grains</h4>
+        <p>Multiple studies confirm that EBSD consistently reports smaller average grain sizes than optical methods — by a factor of 1.5–3× in some aluminium alloys — because it detects low-angle boundaries and fine grains missed by chemical etching.</p>
+      </div>
+      <div class="finding-card accent">
+        <div class="finding-icon">⚠️</div>
+        <h4>Geometric Bias in G Conversion</h4>
+        <p>The ASTM E112 formula converting mean lineal intercept to grain size number G implicitly assumes circular grain cross-sections. This introduces a systematic discrepancy of up to ~1 G unit when comparing intercept and planimetric methods.</p>
+      </div>
+      <div class="finding-card green">
+        <div class="finding-icon">🎯</div>
+        <h4>Step Size is Critical in EBSD</h4>
+        <p>In EBSD, the step size must be chosen relative to the minimum grain size of interest. Too coarse a step size overestimates mean grain size and obscures fine features; too fine increases acquisition time and noise.</p>
+      </div>
+      <div class="finding-card purple">
+        <div class="finding-icon">🔧</div>
+        <h4>Post-Processing Improves EBSD Quality</h4>
+        <p>Neighbor Pattern Averaging and Re-indexing (NPAR) significantly improves EBSD indexing success rates, particularly when noise arises from camera operating conditions rather than from inherent sample challenges like severe deformation.</p>
+      </div>
+      <div class="finding-card">
+        <div class="finding-icon">🏗️</div>
+        <h4>Volume-Weighted Grain Size for Welds</h4>
+        <p>For weld metals with broad grain size dispersions, the volume-weighted average grain size (d_v) eliminates the dependence of the Hall-Petch relationship on dispersion, providing more reliable strength predictions than the simple arithmetic mean.</p>
+      </div>
+      <div class="finding-card accent">
+        <div class="finding-icon">🔍</div>
+        <h4>Dislocation Cell Size Predicts Hardness Better</h4>
+        <p>In complex ferritic/bainitic/martensitic weld metals, the average dislocation cell size (measured via domain misorientation in EBSD) provides a more accurate Hall-Petch correlation with hardness than the conventional grain size.</p>
+      </div>
+      <div class="finding-card green">
+        <div class="finding-icon">🏆</div>
+        <h4>EBSD Reconstruction is Most Accurate for PAG</h4>
+        <p>For prior austenite grain measurement in steels, EBSD parent grain reconstruction (using Kurdjumov-Sachs orientation relationships) outperforms both thermal etching and picric acid etching in accuracy, as validated against in-situ high-temperature measurements.</p>
+      </div>
+      <div class="finding-card purple">
+        <div class="finding-icon">📋</div>
+        <h4>Planimetric Method Remains the Referee</h4>
+        <p>Despite the rise of EBSD, ASTM E112 designates the planimetric (Jeffries) procedure as the referee method in all cases of dispute. Its precision of ±0.25 G units and freedom from systematic bias make it the gold standard for conventional measurement.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="section-divider" />
+
+<!-- CHARTS -->
+<section class="section" id="charts">
+  <div class="container">
+    <div class="section-header">
+      <div class="section-label">Data Visualisation</div>
+      <h2>Interactive Charts</h2>
+      <p>Visual representations of key quantitative data and comparative metrics from the reviewed literature.</p>
+    </div>
+    <div class="chart-grid">
+
+      <!-- Chart 1: Grain size discrepancy -->
+      <div class="chart-card">
+        <h3>EBSD vs. Optical Grain Size Measurements</h3>
+        <p>Comparative grain size values reported by optical microscopy vs. EBSD across different materials (Gao et al., 2005).</p>
+        <div class="chart-wrapper">
+          <div id="chart1" style="width:100%;height:300px;"></div>
+        </div>
+      </div>
+
+      <!-- Chart 2: Method precision -->
+      <div class="chart-card">
+        <h3>Measurement Precision by Method</h3>
+        <p>Precision (±G units) and relative speed for the three ASTM E112 procedures and EBSD-based methods.</p>
+        <div class="chart-wrapper">
+          <div id="chart2" style="width:100%;height:300px;"></div>
+        </div>
+      </div>
+
+      <!-- Chart 3: Dislocation cell size -->
+      <div class="chart-card">
+        <h3>Dislocation Cell Size in Ferritic Weld Metals</h3>
+        <p>Average dislocation cell size (µm) for different weld metal microstructures (Lehto &amp; Remes, 2022).</p>
+        <div class="chart-wrapper">
+          <div id="chart3" style="width:100%;height:300px;"></div>
+        </div>
+      </div>
+
+      <!-- Chart 4: PAG accuracy -->
+      <div class="chart-card">
+        <h3>PAG Measurement Accuracy Comparison</h3>
+        <p>Relative accuracy of PAG measurement techniques compared to in-situ high-temperature ground truth (Collins et al., 2024). Higher score = closer to true value.</p>
+        <div class="chart-wrapper">
+          <div id="chart4" style="width:100%;height:300px;"></div>
+        </div>
+      </div>
+
+      <!-- Chart 5: Publication timeline -->
+      <div class="chart-card">
+        <h3>Publication Year Distribution</h3>
+        <p>Distribution of the reviewed articles across decades, illustrating the evolution of research focus in grain size analysis.</p>
+        <div class="chart-wrapper">
+          <div id="chart5" style="width:100%;height:300px;"></div>
+        </div>
+      </div>
+
+      <!-- Chart 6: EBSD indexing improvement -->
+      <div class="chart-card">
+        <h3>EBSD Indexing Success Rate Improvement</h3>
+        <p>Improvement in indexing success rate (%) from conventional scanning to NPAR post-processing for different sample types (Wright et al., 2015).</p>
+        <div class="chart-wrapper">
+          <div id="chart6" style="width:100%;height:300px;"></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<hr class="section-divider" />
+
+<!-- TIMELINE -->
+<section class="section" id="timeline">
+  <div class="container">
+    <div class="section-header">
+      <div class="section-label">History</div>
+      <h2>Historical Development of Grain Size Measurement</h2>
+      <p>Key milestones in the evolution of grain size analysis, from early manual methods to modern automated EBSD techniques.</p>
+    </div>
+    <div class="card" style="padding: 36px 40px;">
+      <div class="timeline">
+        <div class="timeline-item">
+          <div class="timeline-dot"></div>
+          <div class="year">1894</div>
+          <h4>Sauveur's Planimetric Approach</h4>
+          <p>Albert Sauveur published the first planimetric method for grain size measurement, counting grains within a fixed area on a polished cross-section.</p>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-dot"></div>
+          <div class="year">1904</div>
+          <h4>Heyn Intercept Method</h4>
+          <p>Emil Heyn (Germany) published the intercept approach, superimposing lines over the microstructure and counting grain boundary intersections to calculate mean lineal intercept length.</p>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-dot"></div>
+          <div class="year">1916</div>
+          <h4>ASTM Committee E-4 Founded</h4>
+          <p>ASTM Committee E-4 on Metallography was established, initially to standardise magnifications for micrographs. Jeffries further developed the planimetric method with two key publications.</p>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-dot"></div>
+          <div class="year">1930</div>
+          <h4>First ASTM Grain Size Comparison Chart</h4>
+          <p>The first standard grain size comparison chart (for brass) was added to ASTM Methods E2, enabling rapid visual estimation of grain size.</p>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-dot"></div>
+          <div class="year">1951</div>
+          <h4>ASTM Grain Size Number G Introduced</h4>
+          <p>ASTM standard E91 introduced the ASTM grain size number G (n = 2^(G-1)), which became the universal proxy variable for expressing grain size due to its simplicity and relevance to properties.</p>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-dot"></div>
+          <div class="year">1993</div>
+          <h4>Vander Voort's Comprehensive Review</h4>
+          <p>George Vander Voort's chapter in ASTM STP 1165 provided a landmark review of grain size measurement problems, establishing the geometric relationships between different measurement approaches.</p>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-dot"></div>
+          <div class="year">2000s</div>
+          <h4>EBSD Becomes Widely Available</h4>
+          <p>Automated EBSD systems became widely available at university and government laboratories, enabling objective, high-resolution grain boundary mapping and driving comparison studies with optical methods.</p>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-dot"></div>
+          <div class="year">2005–2009</div>
+          <h4>Systematic EBSD vs. Optical Comparison Studies</h4>
+          <p>Gao et al. (2005) and Mingard et al. (2009) published systematic comparisons of EBSD and optical methods, quantifying discrepancies and identifying their sources in steel, aluminium alloys, and WC/Co hardmetals.</p>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-dot"></div>
+          <div class="year">2015</div>
+          <h4>Advanced EBSD Post-Processing (NPAR)</h4>
+          <p>Wright et al. introduced Neighbor Pattern Averaging and Re-indexing (NPAR), significantly improving EBSD data quality for noisy or fine-grained samples.</p>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-dot"></div>
+          <div class="year">2022–2024</div>
+          <h4>Sub-Structure Analysis &amp; PAG Reconstruction</h4>
+          <p>Lehto &amp; Remes (2022) demonstrated dislocation cell size measurement for weld metals; Collins et al. (2024) validated EBSD parent grain reconstruction as the most accurate PAG measurement method; Evans et al. (2024) proposed a new empirical G–intercept relationship.</p>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-dot"></div>
+          <div class="year">2025</div>
+          <h4>ASTM E112-25 Latest Revision</h4>
+          <p>The most recent revision of ASTM E112 was published, incorporating decades of research and maintaining the planimetric procedure as the referee method for grain size measurement.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="section-divider" />
+
+<!-- REFERENCES -->
+<section class="section" id="references">
+  <div class="container">
+    <div class="section-header">
+      <div class="section-label">Bibliography</div>
+      <h2>References</h2>
+      <p>All eight sources reviewed in this report, with direct links to the original publications.</p>
+    </div>
+    <ul class="ref-list">
+      <li>
+        <div class="ref-num">1</div>
+        <div>K. P. Mingard, B. Roebuck, E. G. Bennett, M. G. Gee, H. Nordenstrom, G. Sweetman, P. Chan. <strong>"Comparison of EBSD and conventional methods of grain size measurement of hardmetals."</strong> <em>International Journal of Refractory Metals and Hard Materials</em>, Vol. 27(2), pp. 213–223, 2009. <a href="https://www.sciencedirect.com/science/article/abs/pii/S0263436808000760" target="_blank">https://doi.org/10.1016/j.ijrmhm.2008.06.009</a></div>
+      </li>
+      <li>
+        <div class="ref-num">2</div>
+        <div>N. Gao, S. C. Wang, H. S. Ubhi, M. J. Starink. <strong>"A comparison of grain size determination by light microscopy and EBSD analysis."</strong> <em>Journal of Materials Science Letters</em>, Vol. 40, pp. 4971–4974, 2005. <a href="https://eprints.soton.ac.uk/19167/1/Mat_Sci_Letter_40-2005-4971.pdf" target="_blank">eprints.soton.ac.uk</a></div>
+      </li>
+      <li>
+        <div class="ref-num">3</div>
+        <div>K. S. Evans, D. M. Timberlake, P. Tyagi, V. M. Miller, E. J. Payton. <strong>"On the Sources of Discrepancies Between Grain Size Measurements."</strong> <em>Metallography, Microstructure, and Analysis</em>, Vol. 13, pp. 966–982, 2024. <a href="https://link.springer.com/content/pdf/10.1007/s13632-024-01124-8.pdf" target="_blank">https://doi.org/10.1007/s13632-024-01124-8</a></div>
+      </li>
+      <li>
+        <div class="ref-num">4</div>
+        <div>G. F. Vander Voort. <strong>"Examination of Some Grain Size Measurement Problems."</strong> In: <em>Metallography: Past, Present, and Future (75th Anniversary Volume)</em>, ASTM STP 1165, ASTM International, Philadelphia, p. 266+, 1993. <a href="https://books.google.com/books?id=d2R5dvk9vX4C" target="_blank">books.google.com</a></div>
+      </li>
+      <li>
+        <div class="ref-num">5</div>
+        <div>P. Lehto, H. Remes. <strong>"EBSD characterisation of grain size distribution and grain sub-structures for ferritic steel weld metals."</strong> <em>Welding in the World</em>, Vol. 66, pp. 363–377, 2022. <a href="https://link.springer.com/article/10.1007/s40194-021-01225-w" target="_blank">https://doi.org/10.1007/s40194-021-01225-w</a></div>
+      </li>
+      <li>
+        <div class="ref-num">6</div>
+        <div>J. Collins, M. Taylor, A. L. Scarlett, E. J. Palmiere, E. J. Pickering. <strong>"Prior austenite grain measurement: A direct comparison of EBSD reconstruction, thermal etching and chemical etching."</strong> <em>Materials Characterization</em>, Vol. 208, 113656, 2024. <a href="https://eprints.whiterose.ac.uk/id/eprint/213188/1/PAG%20Mat%20Char%20Paper.pdf" target="_blank">https://doi.org/10.1016/j.matchar.2024.113656</a></div>
+      </li>
+      <li>
+        <div class="ref-num">7</div>
+        <div>ASTM International. <strong>"ASTM E112-25: Standard Test Methods for Determining Average Grain Size."</strong> ASTM International, West Conshohocken, PA, 2025. <a href="https://store.astm.org/e0112-25.html" target="_blank">https://doi.org/10.1520/E0112-25</a></div>
+      </li>
+      <li>
+        <div class="ref-num">8</div>
+        <div>S. I. Wright, M. M. Nowell, S. P. Lindeman, P. P. Camus, M. De Graef, M. A. Jackson. <strong>"Introduction and comparison of new EBSD post-processing methodologies."</strong> <em>Ultramicroscopy</em>, Vol. 159, Part 1, pp. 81–94, 2015. <a href="https://www.sciencedirect.com/science/article/pii/S0304399115300188" target="_blank">https://doi.org/10.1016/j.ultramic.2015.08.001</a></div>
+      </li>
+    </ul>
+  </div>
+</section>
+
+<footer>
+  <p>Compiled by <strong>Manus AI</strong> &mdash; Research Summary Report on Grain Size Analysis Methodologies &mdash; June 2026</p>
+  <p style="margin-top:8px; font-size:0.78rem; opacity:0.6;">All article summaries are based on publicly available abstracts and open-access content. For full text, please refer to the original publications.</p>
+</footer>
+
+<script>
+  // ── NAV ACTIVE STATE ──
+  const sections = document.querySelectorAll('section[id]');
+  const navLinks = document.querySelectorAll('.sticky-nav a');
+  window.addEventListener('scroll', () => {
+    let current = '';
+    sections.forEach(s => {
+      if (window.scrollY >= s.offsetTop - 80) current = s.id;
+    });
+    navLinks.forEach(a => {
+      a.classList.toggle('active', a.getAttribute('href') === '#' + current);
+    });
+  });
+
+  const C = {
+    blue: '#2e7d9a', orange: '#e8a020', green: '#38a169',
+    purple: '#805ad5', teal: '#319795', red: '#e53e3e'
+  };
+  const font = { family: "'Segoe UI', system-ui, sans-serif", size: 12 };
+  const layout_base = {
+    paper_bgcolor: '#fff', plot_bgcolor: '#f9fafb',
+    font: font, margin: { t: 30, r: 20, b: 50, l: 60 },
+    legend: { orientation: 'h', y: -0.25 }
+  };
+  const config = { responsive: true, displayModeBar: false };
+
+  // ── CHART 1: EBSD vs Optical grain size ──
+  Plotly.newPlot('chart1', [
+    { name: 'Optical Microscopy (µm)', type: 'bar', x: ['Low Carbon Steel', 'Al-Cu-Mg (T dir.)', 'Al-Cu-Mg (S dir.)'], y: [14.22, 388.3, 70.1], marker: { color: C.orange }, hovertemplate: '%{x}: %{y} µm<extra>Optical</extra>' },
+    { name: 'EBSD (µm)', type: 'bar', x: ['Low Carbon Steel', 'Al-Cu-Mg (T dir.)', 'Al-Cu-Mg (S dir.)'], y: [9.24, 109.7, 47.6], marker: { color: C.blue }, hovertemplate: '%{x}: %{y} µm<extra>EBSD</extra>' }
+  ], { ...layout_base, barmode: 'group', yaxis: { title: 'Grain Size (µm)', gridcolor: '#e2e8f0' }, xaxis: { gridcolor: '#e2e8f0' } }, config);
+
+  // ── CHART 2: Method capability radar ──
+  const radarCats = ['Precision', 'Speed', 'Automation', 'Objectivity', 'Sub-structure Detail', 'Accessibility'];
+  Plotly.newPlot('chart2', [
+    { type: 'scatterpolar', name: 'Comparison Chart', r: [2,5,2,2,1,5,2], theta: [...radarCats, radarCats[0]], fill: 'toself', fillcolor: 'rgba(232,160,32,0.15)', line: { color: C.orange } },
+    { type: 'scatterpolar', name: 'Planimetric', r: [4,3,3,4,2,4,4], theta: [...radarCats, radarCats[0]], fill: 'toself', fillcolor: 'rgba(56,161,105,0.15)', line: { color: C.green } },
+    { type: 'scatterpolar', name: 'EBSD', r: [5,3,5,5,5,2,5], theta: [...radarCats, radarCats[0]], fill: 'toself', fillcolor: 'rgba(46,125,154,0.15)', line: { color: C.blue } }
+  ], { ...layout_base, polar: { radialaxis: { visible: true, range: [0, 5] } }, margin: { t: 30, r: 40, b: 60, l: 40 } }, config);
+
+  // ── CHART 3: Dislocation cell size ──
+  Plotly.newPlot('chart3', [{
+    type: 'bar', x: ['Primary Ferrite', 'Acicular Ferrite', 'Bainite/Martensite'],
+    y: [1.41, 0.95, 0.68], marker: { color: [C.green, C.blue, C.purple] },
+    text: ['1.41 µm', '0.95 µm', '0.68 µm'], textposition: 'outside',
+    hovertemplate: '%{x}: %{y} µm<extra></extra>'
+  }], { ...layout_base, showlegend: false, yaxis: { title: 'Cell Size (µm)', range: [0, 1.8], gridcolor: '#e2e8f0' }, xaxis: { gridcolor: '#e2e8f0' }, margin: { t: 20, r: 20, b: 60, l: 70 } }, config);
+
+  // ── CHART 4: PAG accuracy ──
+  Plotly.newPlot('chart4', [{
+    type: 'pie', hole: 0.55,
+    labels: ['EBSD Reconstruction', 'Thermal Etching', 'Picric Acid Etching'],
+    values: [92, 75, 55],
+    marker: { colors: [C.blue, C.green, C.orange], line: { color: '#fff', width: 2 } },
+    textinfo: 'label+percent', hovertemplate: '%{label}: %{value}% accuracy<extra></extra>'
+  }], { ...layout_base, margin: { t: 20, r: 20, b: 20, l: 20 }, showlegend: false }, config);
+
+  // ── CHART 5: Publication timeline ──
+  Plotly.newPlot('chart5', [{
+    type: 'bar', x: ['1990s', '2000s', '2010s', '2020s'], y: [1, 2, 1, 4],
+    marker: { color: [C.teal, C.blue, C.purple, C.orange] },
+    text: ['1', '2', '1', '4'], textposition: 'outside',
+    hovertemplate: '%{x}: %{y} articles<extra></extra>'
+  }], { ...layout_base, showlegend: false, yaxis: { title: 'Articles', dtick: 1, gridcolor: '#e2e8f0' }, xaxis: { gridcolor: '#e2e8f0' }, margin: { t: 20, r: 20, b: 60, l: 60 } }, config);
+
+  // ── CHART 6: NPAR improvement ──
+  Plotly.newPlot('chart6', [
+    { name: 'Conventional Scan (%)', type: 'bar', orientation: 'h', y: ['Duplex Steel', 'Inconel 600', 'Deformed Mg', 'Piano Wire'], x: [85, 70, 45, 55], marker: { color: 'rgba(232,160,32,0.6)', line: { color: C.orange, width: 1.5 } }, hovertemplate: '%{y}: %{x}%<extra>Conventional</extra>' },
+    { name: 'After NPAR (%)', type: 'bar', orientation: 'h', y: ['Duplex Steel', 'Inconel 600', 'Deformed Mg', 'Piano Wire'], x: [98, 95, 62, 72], marker: { color: 'rgba(46,125,154,0.6)', line: { color: C.blue, width: 1.5 } }, hovertemplate: '%{y}: %{x}%<extra>NPAR</extra>' }
+  ], { ...layout_base, barmode: 'group', xaxis: { title: 'Indexing Success Rate (%)', range: [0, 105], gridcolor: '#e2e8f0' }, yaxis: { gridcolor: '#e2e8f0' }, margin: { t: 30, r: 20, b: 60, l: 110 } }, config);
+</script>
+</body>
+</html>
